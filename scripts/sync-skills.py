@@ -31,7 +31,7 @@ def sync():
     added = []
 
     for src_skill_md in SOURCE.rglob("SKILL.md"):
-        # Relative path from source root, e.g. devops/jira-cognyte/SKILL.md
+        # Relative path from source root, e.g. devops/my-skill/SKILL.md
         rel = src_skill_md.relative_to(SOURCE)
         dst_skill_md = MIRROR / rel
 

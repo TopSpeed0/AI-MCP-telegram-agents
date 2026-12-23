@@ -31,7 +31,7 @@ from diff_engine import detect_diff_pitfalls
 PROJECTS = os.path.join(os.path.expanduser("~"), ".claude", "projects")
 SESSION_6C = os.path.join(
     PROJECTS,
-    "C--Users-ybohadana-OneDrive---COGNYTE-Documents-code-Cognyte-Workspace-linux-troubleshooting",
+    os.environ.get("HARVESTER_TEST_PROJECT", "my-project"),
     "6cdd966d-5029-434f-b760-dc63043b0f1c.jsonl",
 )
 

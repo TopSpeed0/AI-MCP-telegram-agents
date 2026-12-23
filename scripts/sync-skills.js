@@ -57,7 +57,7 @@ function extractKeywords(content, skillName) {
         kw.add(m.replace(/`/g, '').toLowerCase());
       });
 
-      // Slash-separated trigger words: "lpoa01 / dataops / clone / ..."
+      // Slash-separated trigger words: "server01 / dataops / clone / ..."
       desc.split(/[\s\/,;\|]+/).forEach(tok => {
         const clean = tok.replace(/^["'>]+|["'>]+$/g, '').toLowerCase().replace(/[^a-z0-9_.\-]/g, '');
         if (clean.length > 2 && !STOP_WORDS.has(clean)) kw.add(clean);
@@ -98,7 +98,7 @@ function extractKeywords(content, skillName) {
     });
 
     // Explicit host/IP patterns
-    (line.match(/\b[\w-]+\.(cognyte\.local|local|com|net|io)\b/gi) || []).forEach(h => kw.add(h.toLowerCase()));
+    (line.match(/\b[\w-]+\.(?:[\w-]+\.local|local|com|net|io)\b/gi) || []).forEach(h => kw.add(h.toLowerCase()));
     (line.match(/\b10\.\d+\.\d+\.\d+\b/g) || []).forEach(ip => kw.add(ip));
   }
 
