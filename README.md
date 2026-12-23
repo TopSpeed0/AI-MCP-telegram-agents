@@ -19,7 +19,7 @@ Protocol](https://modelcontextprotocol.io/) (MCP) server.
 Lets a Copilot agent **ask you questions and receive instructions over
 Telegram**, so you can drive long-running coding sessions from your phone.
 
-> **Architecture Note (2026):** The `@vscode-worker` pattern described here is the **v1 foundation**. The recommended production setup uses **Hermes as Overmind** with any number of standalone worker daemons — see [§6 Hybrid mode](#6-hybrid-mode--hermes-overmind--multi-worker) for the full picture. The MCP servers live in [VS_Code_Studio_MCP](https://github.com/TopSpeed0/VS_Code_Studio_MCP) — each worker is an independent repo, not a plugin of this one.
+> **Architecture Note (2026):** The `@vscode-worker` pattern described here is the **v1 foundation**. Today several agents (Hermes, Claude Code, Copilot, Codex) work side by side and share one **Overmind**: a [Graphify](https://github.com/Graphify-Labs/graphify) knowledge graph that all of them can ask. Hermes used to be called the Overmind; it is now one part of it — see [§6 The Overmind](#6-the-overmind--one-graph-many-agents) for the full picture. The MCP servers live in [VS_Code_Studio_MCP](https://github.com/TopSpeed0/VS_Code_Studio_MCP) — each worker is an independent repo, not a plugin of this one.
 
 ---
 
@@ -275,19 +275,43 @@ If you need parallel agents, create a separate bot per agent.
 
 ---
 
-## 6. Hybrid mode — Hermes Overmind + Multi-Worker
+## 6. The Overmind — one graph, many agents
 
-For production setups, Hermes is the **always-on Overmind** that owns Telegram and delegates to specialized worker daemons.
+The **Overmind** is the shared memory of the whole setup: one [Graphify](https://github.com/Graphify-Labs/graphify) knowledge graph of notes, cases and projects, built from the real files. An agent asks the graph first, then opens the files it points to. The graph finds things; it does not run or assign work.
+
+**Hermes** is the always-on Telegram agent and one part of the Overmind, next to Claude Code, Copilot and Codex. It can still hand a task to a worker when you choose one, but nothing has to go through it.
+
+> Earlier versions of this README called Hermes the Overmind. The graph has taken over that role.
+
+This repo holds the Telegram and Hermes side of the setup. The graph itself is not part of it; if you have none, remove the Overmind paragraphs from `.hermes.md`.
 
 ### Architecture
+
+```
+You (Telegram, terminal, editor)
+    │
+    ├── Hermes Agent   always-on Telegram agent
+    ├── Claude Code    terminal, app, or its own Telegram bot
+    ├── Copilot        VS Code, CLI, or its own Telegram bot
+    └── Codex          terminal
+            │
+            │  each agent asks the graph first
+            ▼
+The Overmind — the knowledge graph
+    one map of notes, cases and projects,
+    built from the real files
+```
+
+### Handing a task to a worker (optional)
 
 ```
 You (Telegram)
     │
     ▼
-Hermes Agent — Overmind (always-on, owns Telegram)
-    ├── General tasks → handles directly (web, research, cron, memory, MCP)
+Hermes Agent (always-on, own Telegram bot)
+    ├── Default → handles the task itself (web, research, cron, memory, MCP)
     │
+    │   only when you choose a worker:
     ├── worker-a → .<worker-a>-queue.json ┐
     ├── worker-b → .<worker-b>-queue.json ├─ any number of workers
     └── worker-n → .<worker-n>-queue.json ┘
@@ -423,10 +447,10 @@ Write-Host "Shortcut created at $desktop"
 
 ### Non-blocking queue watcher
 
-By default, polling the queue blocks the orchestrator while it waits. To stay
+By default, polling the queue blocks Hermes while it waits. To stay
 responsive, use one of these approaches:
 
-**Option A — Hermes Overmind (built-in cron):**
+**Option A — Hermes (built-in cron):**
 Hermes schedules an internal cron job after writing the task. The cron polls
 every 30 seconds and sends a Telegram notification when done — Hermes stays
 free to chat in the meantime.
@@ -506,9 +530,9 @@ Add to your `copilot-instructions.md`:
 
 ## 🎮 Fun Fact
 
-The architecture of this hybrid mode was heavily inspired by **StarCraft (SC2)** RTS mechanics.
+The architecture of this setup was heavily inspired by **StarCraft (SC2)** RTS mechanics.
 
-The **Hermes Agent** acts as the *Command Center / Overmind* (handling high-level strategy, scouting, and global state), while the **VS Code worker** operates like an *SCV / Drone* (staying inside the local workspace base to execute the heavy macro work).
+In StarCraft the *Overmind* is the one mind that the whole swarm shares. Here that is **the graph**: every agent draws on the same memory. **Hermes** is one member of the swarm (always awake, scouting, and in touch with you on Telegram), while the **VS Code worker** operates like an *SCV / Drone* (staying inside the local workspace base to execute the heavy macro work).
 
 ---
 

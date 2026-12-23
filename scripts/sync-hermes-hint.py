@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronize the canonical Overmind prompt into Hermes runtime config.
+"""Synchronize the canonical Hermes prompt into Hermes runtime config.
 
 Source:  <workspace>/.hermes.md (Git-tracked, portable)
 Target:  %LOCALAPPDATA%/hermes/config.yaml -> agent.environment_hint
