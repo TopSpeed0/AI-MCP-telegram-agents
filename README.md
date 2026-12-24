@@ -283,6 +283,8 @@ The **Overmind** is the shared memory of the whole setup: one [Graphify](https:/
 
 > Earlier versions of this README called Hermes the Overmind. The graph has taken over that role.
 
+The graph has its own repository: [overmind-graph](https://github.com/TopSpeed0/overmind-graph). It builds the map, checks it, and lets every agent search it.
+
 This repo holds the Telegram and Hermes side of the setup. The graph itself is not part of it; if you have none, remove the Overmind paragraphs from `.hermes.md`.
 
 ### Architecture
